@@ -1,4 +1,3 @@
-
 public interface Container
 {
    /**
@@ -11,7 +10,7 @@ public interface Container
      Makes this container empty
    */
    void makeEmpty();
-   
+
    /**
       Returns the size of this container
       @return  the number of items in this container

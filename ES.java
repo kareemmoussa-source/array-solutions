@@ -1,6 +1,5 @@
-
-public class ES<T extends Comparable> extends S<T>
-{  
+public class ES<T extends Comparable<? super T>> extends S<T>
+{
    /**
       constructs a new extended stack containing the elements of the specified
       array a, in which the element are in LIFO sequence with the top of the
@@ -14,14 +13,14 @@ public class ES<T extends Comparable> extends S<T>
    {
       // invoke constructor of superclass
       super();
-      
+
       // preconditions
       if (a == null)
       {
          return;
       }
-      
-      // insertion of elements into the extended stack 
+
+      // insertion of elements into the extended stack
       for (int i = 0; i < a.length; i++)
       {
          push(a[i]);
@@ -35,10 +34,10 @@ public class ES<T extends Comparable> extends S<T>
       implemented through a recursive approach.
    */
    public int search(T x)
-   {    
-      return search(x, 0);  
+   {
+      return search(x, 0);
    }
-   
+
    private int search(T x, int index)
    {
       // base case - stack is empty
@@ -46,19 +45,19 @@ public class ES<T extends Comparable> extends S<T>
       {
          return -1;
       }
-      
+
       // base case - element is found on top
       if (top().equals(x))
       {
          return index;
       }
-      
+
       // recursive step
       T top = pop();                    // extract current top
       int ret =  search(x, index + 1);  // search in stack for item
       push(top);                        // re-insert the previously popped item
-      
-      return ret;  
+
+      return ret;
    }
    /**
       Returns an array containing all the elements in this stack in the LIFO
@@ -70,10 +69,10 @@ public class ES<T extends Comparable> extends S<T>
    {
       // creation of return array
       Comparable[] r = new Comparable[size()];
-      
+
       // temporary stack
-      Stack<T> s = new S();
-      
+      Stack<T> s = new S<>();
+
       // inspect and extract items
       int i = 0;
       while (!isEmpty())
@@ -81,17 +80,17 @@ public class ES<T extends Comparable> extends S<T>
          r[i++] = top();
          s.push(pop());
       }
-      
+
       // re-insert items
       while (!s.isEmpty())
       {
          push(s.pop());
-      }     
-      
-      // return sorted array
+      }
+
+      // return items in top-first order
       return r;
-   } 
-   
+   }
+
    /**
       Returns an array containing all the elements in this stack sorted in
       ascending order according to their natural ordering
@@ -102,66 +101,67 @@ public class ES<T extends Comparable> extends S<T>
    {
       // get stack items
       Comparable[] w = toArray();
-      
+
       // sort
       sort(w);
-      
+
       return w;
-   }  
-       
+   }
+
    // sorting
    private static void sort(Comparable[] a)
    {
-      // base case - the array is already sorted 
+      // base case - the array is already sorted
       if (a.length < 2)
       {
          return;
       }
-      
+
       // index of middle element
       int mid = a.length / 2;
-      
+
       // create left and right arrays and copy items
       Comparable[] left = new Comparable[mid];
       Comparable[] right = new Comparable[a.length - mid];
       System.arraycopy(a, 0, left, 0, left.length);
       System.arraycopy(a, mid, right, 0, right.length);
-      
+
       // sort by recursive steps
       sort(left);
       sort(right);
-      
+
       // merge
       merge(a, left, right);
    }
-   
+
    // merge
+   @SuppressWarnings("unchecked")
    private static void merge(Comparable[] a, Comparable[] b, Comparable[] c)
    {
       int ia = 0, ib = 0, ic = 0;
-      
-      // insert in order 
+
+      // insert in order
       while (ib < b.length && ic < c.length)
       {
          if (b[ib].compareTo(c[ic]) < 0)
-         {         
+         {
             a[ia++] = b[ib++];
          }
          else
          {
             a[ia++] = c[ic++];
          }
-      } 
-      
+      }
+
       // insert any remaining items
       while (ib < b.length)
       {
-         a[ia++] = b[ib++];      
-      } 
-     
+         a[ia++] = b[ib++];
+      }
+
       while (ic < c.length)
       {
-         a[ia++] = c[ic++];      
-      }           
-   }         
+         a[ia++] = c[ic++];
+      }
+   }
 }
