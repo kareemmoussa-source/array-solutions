@@ -53,11 +53,16 @@ public class ES<T extends Comparable<? super T>> extends S<T>
       }
 
       // recursive step
-      T top = pop();                    // extract current top
-      int ret =  search(x, index + 1);  // search in stack for item
-      push(top);                        // re-insert the previously popped item
-
-      return ret;
+      T saved = pop();
+      try
+      {
+         return search(x, index + 1);
+      }
+      finally
+      {
+         // Restore the stack even if a comparison further down throws.
+         push(saved);
+      }
    }
    /**
       Returns an array containing all the elements in this stack in the LIFO
@@ -143,7 +148,7 @@ public class ES<T extends Comparable<? super T>> extends S<T>
       // insert in order
       while (ib < b.length && ic < c.length)
       {
-         if (b[ib].compareTo(c[ic]) < 0)
+         if (b[ib].compareTo(c[ic]) <= 0)
          {
             a[ia++] = b[ib++];
          }

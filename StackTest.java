@@ -15,6 +15,43 @@ public class StackTest {
         throw new AssertionError("Expected " + type.getSimpleName());
     }
 
+    private static final class Item implements Comparable<Item> {
+        final int key;
+        Item(int key) { this.key = key; }
+        public int compareTo(Item other) { return Integer.compare(key, other.key); }
+        public int hashCode() { return key; }
+        public boolean equals(Object other) {
+            if (key == 0 && other instanceof Item && ((Item) other).key == -1)
+                throw new IllegalArgumentException("Comparison failed");
+            return this == other;
+        }
+    }
+
+    private static void checkSnapshots() {
+        Item first = new Item(1), last = new Item(1), low = new Item(0);
+        ES<Item> items = new ES<>(new Item[]{first, low, last});
+        Comparable<?>[] sorted = items.toSortedArray();
+        check(sorted[0] == low && sorted[1] == last && sorted[2] == first, "stable ties");
+        rejects(IllegalArgumentException.class, () -> items.search(new Item(-1)));
+        check(Arrays.equals(items.toArray(), new Item[]{last, low, first}), "failed search restoration");
+        sorted[0] = null;
+        check(items.top() == last && items.size() == 3, "independent snapshot");
+
+        java.util.Random random = new java.util.Random(42);
+        for (int n = 0; n < 128; n++) {
+            Integer[] input = new Integer[n];
+            for (int i = 0; i < n; i++) input[i] = random.nextInt(21) - 10;
+            ES<Integer> stack = new ES<>(input);
+            java.util.List<Integer> expected = new java.util.ArrayList<>(Arrays.asList(input));
+            java.util.Collections.reverse(expected);
+            for (int key = -11; key <= 11; key++)
+                check(stack.search(key) == expected.indexOf(key), "search size " + n);
+            Arrays.sort(input);
+            check(Arrays.equals(stack.toSortedArray(), input), "sort size " + n);
+            check(Arrays.equals(stack.toArray(), expected.toArray()), "order size " + n);
+        }
+    }
+
     public static void main(String[] args) {
         S<Integer> stack = new S<>();
         rejects(EmptyStackException.class, stack::pop);
@@ -32,6 +69,7 @@ public class StackTest {
         check(Arrays.equals(extended.toSortedArray(), new Integer[]{1, 2, 3, 3}), "sort");
         check(Arrays.equals(extended.toArray(), new Integer[]{2, 3, 1, 3}), "restoration");
         check(extended.size() == 4 && extended.pop() == 2, "top preserved");
-        System.out.println("Stack checks passed.");
+        checkSnapshots();
+        System.out.println("Stack checks passed, including 128 deterministic snapshot cases.");
     }
 }

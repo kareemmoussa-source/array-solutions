@@ -26,3 +26,9 @@ java ESTester
 For example, passing `[3, 1, 3, 2]` to the extended stack places 2 on top. Searching for 3 returns 1. The sorted snapshot is `[1, 2, 3, 3]` and the next pop still returns 2.
 
 Recursive search uses O(n) call-stack space. Prefer the iterative version for deep stacks. Both reject null insertions and throw [EmptyStackException](EmptyStackException.java) when reading an empty stack.
+
+## What the tests protect
+
+- **Stable sorting.** For equal keys, the item closest to the top appears first in the sorted copy. Editing that copy leaves the stack intact.
+- **Failed searches.** Recursive search restores each popped item in a `finally` block, even when an element's equality check throws.
+- **Reference checks.** With seed 42, the suite generates stacks of sizes 0–127, compares 2,944 search results with `List.indexOf`, and checks every sorted snapshot against `Arrays.sort`.
